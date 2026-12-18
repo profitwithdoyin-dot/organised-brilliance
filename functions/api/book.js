@@ -2,7 +2,7 @@ import { RULES, sessionDates, todayLocal, ensureTable, json } from "../_schedule
 
 // POST /api/book  { k, name, email, tz, date }
 // One upcoming seat per email: booking a new date moves the old one.
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   let body;
   try { body = await request.json(); } catch { return json({ error: "Something went wrong. Please try again." }, 400); }
   const { k, date } = body;
@@ -29,8 +29,23 @@ export async function onRequestPost({ request, env }) {
     if (!ins.meta || !ins.meta.changes) return json({ error: "That session just filled up. Please pick another date." }, 409);
   }
   // Release any other upcoming seat this email held.
+  const prev = await env.DB.prepare("SELECT session FROM bookings WHERE email = ? AND session <> ? AND session >= ?")
+    .bind(email, date, todayLocal()).all();
   const moved = await env.DB.prepare("DELETE FROM bookings WHERE email = ? AND session <> ? AND session >= ?")
     .bind(email, date, todayLocal()).run();
+
+  // Tell Coach Dee: email + Google Calendar, via her Apps Script (optional).
+  if (env.NOTIFY_URL && !existing) {
+    const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM bookings WHERE session = ?").bind(date).first();
+    const start = new Date(slot.start);
+    const payload = {
+      name, email, tz, date, start: slot.start,
+      end: new Date(start.getTime() + RULES.minutes * 60000).toISOString(),
+      seatsTaken: count ? count.n : null, seats: RULES.seats,
+      zoom: env.ZOOM_LINK || "", movedFrom: (prev.results || []).map(r => r.session)
+    };
+    waitUntil(fetch(env.NOTIFY_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) }).catch(() => {}));
+  }
 
   return json({
     ok: true, date, start: slot.start, minutes: RULES.minutes,

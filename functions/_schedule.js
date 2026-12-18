@@ -9,6 +9,7 @@ export const RULES = {
   seats: 10,
   noticeHours: 48,           // book at least 48 hours ahead
   windowDays: 42,            // show the next six weeks
+  firstDate: "2026-12-28",   // first session date
   closed: ["2026-12-25", "2027-01-01"] // holidays with no session
 };
 
@@ -45,6 +46,7 @@ export function sessionDates(now = new Date()) {
     const day = new Date(Date.UTC(y, m - 1, d + i));
     if (!RULES.weekdays.includes(day.getUTCDay())) continue;
     const date = day.toISOString().slice(0, 10);
+    if (date < RULES.firstDate) continue;
     const start = startOf(date);
     const closed = RULES.closed.includes(date);
     const tooSoon = start.getTime() - now.getTime() < RULES.noticeHours * 3600000;
