@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookings · Plan Your 2027 Live</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Baskervville:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fffaf7;color:#2b1a1d;font:15px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:32px 20px 60px}
+h1{font:700 36px Baskervville,Georgia,serif;color:#821d30;margin:0 0 4px}
+.sub{color:#6e5a57;margin-bottom:22px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:999px;background:#821d30;color:#fff;font-weight:600;text-decoration:none;border:none;cursor:pointer;font-size:14px}
+.btn.ghost{background:#fff;color:#821d30;border:2px solid #821d30}
+.sess{background:#fff;border:1px solid #e6d6cf;border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.sess h2{font:700 20px Baskervville,Georgia,serif;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.sess h2 span{font:600 13px Inter;color:#821d30;background:#f3d7d8;border-radius:99px;padding:3px 10px}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:7px 6px;border-top:1px solid #f1e4df;font-size:14px}
+th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6e5a57;border-top:none}
+.x{background:none;border:none;color:#b3261e;cursor:pointer;font-size:13px}
+.empty{color:#6e5a57;padding:20px 0}
+.past{opacity:.55}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>Plan Your 2027 Live: bookings</h1>
+ <div class="sub">Every Monday and Friday, 2:00pm Central, 10 seats each. This page is private: keep its link to yourself.</div>
+ <div class="bar"><button class="btn" id="refresh">Refresh</button><a class="btn ghost" id="csv">Download CSV</a><label style="align-self:center"><input type="checkbox" id="showPast"> Show past sessions</label></div>
+ <div id="out" class="empty">Loading&hellip;</div>
+</div>
+<script>
+const K = new URLSearchParams(location.search).get("k") || "";
+const out = document.getElementById("out");
+document.getElementById("csv").href = `/api/admin?k=${encodeURIComponent(K)}&format=csv`;
+const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
+const nice = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+async function load() {
+  const r = await fetch(`/api/admin?k=${encodeURIComponent(K)}`);
+  const d = await r.json();
+  if (!r.ok) { out.textContent = d.error || "Couldn't load bookings."; return; }
+  const showPast = document.getElementById("showPast").checked;
+  const groups = {};
+  d.bookings.forEach(b => (groups[b.session] ||= []).push(b));
+  const dates = Object.keys(groups).sort().filter(s => showPast || s >= today);
+  if (!dates.length) { out.className = "empty"; out.textContent = "No bookings yet."; return; }
+  out.className = "";
+  out.innerHTML = dates.map(s => `<div class="sess${s < today ? " past" : ""}"><h2>${nice(s)} <span>${groups[s].length} of 10</span></h2>
+   <table><tr><th>Name</th><th>Email</th><th>Time zone</th><th>Booked</th><th></th></tr>
+   ${groups[s].map(b => `<tr><td>${esc(b.name)}</td><td><a href="mailto:${esc(b.email)}">${esc(b.email)}</a></td><td>${esc(b.tz)}</td><td>${new Date(b.created_at).toLocaleDateString()}</td>
+   <td><button class="x" data-e="${esc(b.email)}" data-s="${s}">Remove</button></td></tr>`).join("")}</table></div>`).join("");
+  out.querySelectorAll(".x").forEach(b => b.onclick = async () => {
+    if (!confirm(`Remove ${b.dataset.e} from ${nice(b.dataset.s)}?`)) return;
+    await fetch("/api/admin", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ k: K, action: "remove", email: b.dataset.e, session: b.dataset.s }) });
+    load();
+  });
+}
+document.getElementById("refresh").onclick = load;
+document.getElementById("showPast").onchange = load;
+load();
+</script>
+</body>
+</html>

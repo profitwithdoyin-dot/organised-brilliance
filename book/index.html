@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book your seat · Plan Your 2027 Live with Coach Dee</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baskervville:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--rouge:#821d30;--blush:#f3d7d8;--nude:#ebded4;--taupe:#aa9389;--bg:#fffaf7;--soft:#f7ece6;--ink:#2b1a1d;--mute:#6e5a57;--card:#fff;--line:#e6d6cf;--ok:#4f7a5c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Baskervville,Georgia,serif;font-weight:700;line-height:1.1;margin:0 0 .35em}
+a{color:var(--rouge)}
+.top{background:linear-gradient(100deg,rgba(80,12,26,.6),rgba(130,29,48,.3)),url(/satin.jpg) center/cover var(--rouge);color:#fff;padding:22px 0 64px}
+.wrap{max-width:860px;margin:0 auto;padding:0 22px}
+.brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:44px}
+.brand img{height:42px}
+.brand span{font:600 11px Inter;letter-spacing:.22em;color:var(--blush);text-transform:uppercase}
+.top h1{font-size:clamp(38px,6vw,58px);color:#fff}
+.top h1 i{font-weight:400}
+.top p{color:#fbe7e7;max-width:600px;font-size:17px;margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.facts b{background:rgba(255,255,255,.12);border:1px solid rgba(243,215,216,.35);border-radius:999px;padding:7px 14px;font:600 13px Inter}
+main{margin-top:-34px;padding-bottom:60px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 26px;margin-bottom:18px;box-shadow:0 10px 30px rgba(43,26,29,.05)}
+.step .n{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--rouge);color:#fff;align-items:center;justify-content:center;font:700 15px Baskervville,serif;margin-right:10px}
+.step h2{font-size:24px;display:flex;align-items:center;margin-bottom:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font:600 13px Inter;margin-bottom:6px}
+input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 13px;font:15px Inter;color:var(--ink);background:#fff}
+input:focus,select:focus{outline:2px solid var(--rouge);outline-offset:1px}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-head h3{font-size:22px;margin:0}
+.arrow{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer;color:var(--rouge)}
+.arrow:disabled{opacity:.3;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dow{font:600 11px Inter;letter-spacing:.08em;color:var(--mute);text-align:center;text-transform:uppercase;padding-bottom:4px}
+.day{aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 15px Inter;color:#c9b8b2;background:transparent;border:1px solid transparent}
+.day.open{background:var(--blush);color:var(--rouge);border-color:#e9bcc0;cursor:pointer}
+.day.open small{font:500 10px Inter;color:var(--rouge);opacity:.8}
+.day.open:hover{border-color:var(--rouge)}
+.day.sel{background:var(--rouge);color:#fff;border-color:var(--rouge)}
+.day.sel small{color:#fbe7e7}
+.day.full,.day.shut{background:var(--soft);color:#b9a6a0;text-decoration:line-through}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.pick{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--soft);font-size:15px;display:none}
+.pick.on{display:block}
+.pick b{color:var(--rouge)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 28px;border-radius:999px;background:var(--rouge);color:#fff;font:600 16px Inter;border:none;cursor:pointer;text-decoration:none}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:#fff;color:var(--rouge);border:2px solid var(--rouge)}
+.summary{font-size:15px;margin-bottom:16px;color:var(--mute)}
+.summary b{color:var(--ink)}
+.err{color:#b3261e;font-size:14px;margin-top:10px;min-height:1em}
+.done{text-align:center;padding:34px 26px}
+.done h2{font-size:34px;justify-content:center}
+.done .when{font:italic 21px/1.35 Baskervville,serif;color:var(--rouge);margin:6px 0 18px}
+.done .acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:18px 0 8px}
+.good{background:var(--soft);border:none}
+.good ul{margin:0;padding-left:20px}
+.good li{margin-bottom:6px}
+.locked{text-align:center;padding:40px 26px}
+.sign{margin-top:26px;font:italic 15px Baskervville,serif;color:var(--rouge)}
+.sign b{display:block;font:700 17px Baskervville,serif;color:var(--ink);font-style:normal}
+.sign span{font:13px Inter;color:var(--mute);font-style:normal}
+@media(max-width:600px){.row{grid-template-columns:1fr}.step{padding:20px 18px}.grid{gap:4px}.day{border-radius:9px;font-size:13px}.day small{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <div class="brand"><img src="/logo-blush.png" alt="Oladoyin Taiwo"><span>Plan Your 2027 Live</span></div>
+ <h1>Book your <i>seat.</i></h1>
+ <p>Pick the Monday or Friday that suits you. We'll go through your wheel scores together, choose your season focus and set your first goal folder before you leave.</p>
+ <div class="facts"><b>Mondays &amp; Fridays</b><b>2:00pm Central</b><b>90 minutes on Zoom</b><b>10 seats per session</b></div>
+</div></header>
+
+<main class="wrap" id="app">
+ <section class="step locked" id="locked" hidden>
+  <h2 style="justify-content:center">This page is for ticket holders</h2>
+  <p>Use the booking link in your Plan Your 2027 welcome email. Haven't got a ticket yet? <a href="/#planner">See the planner bundles</a>.</p>
+ </section>
+
+ <div id="flow" hidden>
+ <section class="step">
+  <h2><span class="n">1</span>Your details</h2>
+  <div class="row">
+   <div><label for="name">First and last name</label><input id="name" autocomplete="name"></div>
+   <div><label for="email">Email you bought with</label><input id="email" type="email" autocomplete="email"></div>
+  </div>
+  <div style="margin-top:14px"><label for="tz">Your time zone</label><select id="tz"></select>
+   <div class="hint">We'll show every session in your own time.</div></div>
+ </section>
+
+ <section class="step">
+  <h2><span class="n">2</span>Pick your session</h2>
+  <div class="cal-head"><button class="arrow" id="prev" aria-label="Previous month">&#8249;</button><h3 id="month"></h3><button class="arrow" id="next" aria-label="Next month">&#8250;</button></div>
+  <div class="grid" id="grid"></div>
+  <div class="legend"><span><i style="background:var(--blush);border:1px solid #e9bcc0"></i>Seats open</span><span><i style="background:var(--rouge)"></i>Your pick</span><span><i style="background:var(--soft)"></i>Full or closed</span></div>
+  <div class="pick" id="pick"></div>
+  <div class="hint" id="loading">Loading sessions&hellip;</div>
+ </section>
+
+ <section class="step">
+  <h2><span class="n">3</span>Confirm</h2>
+  <div class="summary" id="summary">No session picked yet.</div>
+  <button class="btn" id="confirm" disabled>Confirm my seat</button>
+  <div class="err" id="err" role="alert"></div>
+ </section>
+ </div>
+
+ <section class="step done" id="done" hidden>
+  <h2>You're booked.</h2>
+  <div class="when" id="when"></div>
+  <p>Your Zoom link is below. Add the session to your calendar now so it's easy to find on the day.</p>
+  <div class="acts"><a class="btn" id="zoom" target="_blank" rel="noopener">Open the Zoom link</a><a class="btn ghost" id="gcal" target="_blank" rel="noopener">Add to Google Calendar</a><a class="btn ghost" id="ics" download="plan-your-2027-live.ics">Download for Apple or Outlook</a></div>
+  <p class="hint">Need a different date? Come back to this page with your link and book again with the same email. Your seat moves with you.</p>
+  <div class="sign">See you there,<b>Oladoyin Taiwo</b><span>Coach Dee &middot; The AI Brand Academy&trade;</span></div>
+ </section>
+
+ <section class="step good">
+  <h3>Good to know</h3>
+  <ul>
+   <li>Each session is 90 minutes on Zoom, every Monday and Friday at 2:00pm Central Time.</li>
+   <li>Each session has 10 seats. Book at least 48 hours ahead.</li>
+   <li>One seat per ticket. Booking a new date moves your seat.</li>
+   <li>No sessions on Christmas Day or New Year's Day.</li>
+   <li>Before you come, set up your planner companion and score both wheels, so we can use our time well.</li>
+  </ul>
+ </section>
+</main>
+
+<script>
+const K = new URLSearchParams(location.search).get("k") || "";
+const $ = id => document.getElementById(id);
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+let sessions = [], byDate = {}, picked = null, view = null, months = [];
+
+// Time zones
+const here = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Chicago";
+const zones = (Intl.supportedValuesOf ? Intl.supportedValuesOf("timeZone") : [here, "America/Chicago", "America/New_York", "America/Los_Angeles", "Europe/London", "Africa/Lagos"]);
+if (!zones.includes(here)) zones.unshift(here);
+$("tz").innerHTML = zones.map(z => `<option${z === here ? " selected" : ""}>${z}</option>`).join("");
+const tz = () => $("tz").value;
+
+const fmt = (iso, zone, opts) => new Intl.DateTimeFormat("en-US", { timeZone: zone, ...opts }).format(new Date(iso));
+const whenText = s => {
+  const local = fmt(s.start, tz(), { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const ct = fmt(s.start, "America/Chicago", { hour: "numeric", minute: "2-digit" });
+  const same = tz() === "America/Chicago";
+  return same ? `${local} Central` : `${local} your time (${ct} Central)`;
+};
+
+function render() {
+  const [y, m] = view;
+  $("month").textContent = new Date(Date.UTC(y, m, 1)).toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  const first = new Date(Date.UTC(y, m, 1)).getUTCDay();
+  const days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  let html = DOW.map(d => `<div class="dow">${d}</div>`).join("");
+  for (let i = 0; i < first; i++) html += "<div></div>";
+  for (let d = 1; d <= days; d++) {
+    const date = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const s = byDate[date];
+    if (!s) { html += `<div class="day">${d}</div>`; continue; }
+    if (s.closed || s.tooSoon) { html += `<div class="day shut" title="${s.closed ? "Closed" : "Too soon to book"}">${d}</div>`; continue; }
+    if (!s.left) { html += `<div class="day full" title="Full">${d}</div>`; continue; }
+    html += `<button class="day open${picked === date ? " sel" : ""}" data-d="${date}" aria-label="${whenText(s)}, ${s.left} seats left">${d}<small>${s.left} left</small></button>`;
+  }
+  $("grid").innerHTML = html;
+  const i = months.findIndex(v => v[0] === y && v[1] === m);
+  $("prev").disabled = i <= 0; $("next").disabled = i >= months.length - 1;
+  $("grid").querySelectorAll("[data-d]").forEach(b => b.onclick = () => { picked = b.dataset.d; render(); update(); });
+}
+
+function update() {
+  const s = picked && byDate[picked];
+  $("pick").className = "pick" + (s ? " on" : "");
+  if (s) $("pick").innerHTML = `<b>${whenText(s)}</b> &middot; ${s.left} of 10 seats left`;
+  $("summary").innerHTML = s ? `Plan Your 2027 Live: <b>${whenText(s)}</b>, 90 minutes on Zoom.` : "No session picked yet.";
+  $("confirm").disabled = !(s && $("name").value.trim() && $("email").value.trim());
+}
+["name", "email"].forEach(id => $(id).addEventListener("input", update));
+$("tz").addEventListener("change", () => { render(); update(); });
+$("prev").onclick = () => { const i = months.findIndex(v => v[0] === view[0] && v[1] === view[1]); view = months[i - 1]; render(); };
+$("next").onclick = () => { const i = months.findIndex(v => v[0] === view[0] && v[1] === view[1]); view = months[i + 1]; render(); };
+
+async function load() {
+  if (!K) { $("locked").hidden = false; return; }
+  const r = await fetch(`/api/slots?k=${encodeURIComponent(K)}`);
+  if (r.status === 403) { $("locked").hidden = false; return; }
+  $("flow").hidden = false;
+  const data = await r.json();
+  if (!r.ok) { $("loading").textContent = data.error || "Sessions couldn't load. Please refresh."; return; }
+  sessions = data.sessions; byDate = Object.fromEntries(sessions.map(s => [s.date, s]));
+  const keys = [...new Set(sessions.map(s => s.date.slice(0, 7)))];
+  months = keys.map(k => [+k.slice(0, 4), +k.slice(5, 7) - 1]);
+  const firstOpen = sessions.find(s => !s.closed && !s.tooSoon && s.left);
+  view = firstOpen ? [+firstOpen.date.slice(0, 4), +firstOpen.date.slice(5, 7) - 1] : months[0];
+  $("loading").textContent = firstOpen ? "" : "Every session in the next six weeks is full. Please check back soon.";
+  render(); update();
+}
+
+function pad(n) { return String(n).padStart(2, "0"); }
+function stamp(d) { return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`; }
+
+$("confirm").onclick = async () => {
+  $("err").textContent = ""; $("confirm").disabled = true; $("confirm").textContent = "Booking…";
+  try {
+    const r = await fetch("/api/book", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ k: K, name: $("name").value, email: $("email").value, tz: tz(), date: picked }) });
+    const res = await r.json();
+    if (!r.ok) { $("err").textContent = res.error || "Something went wrong. Please try again."; if (r.status === 409) load(); return; }
+    const s = byDate[picked];
+    $("flow").hidden = true; $("done").hidden = false;
+    $("when").textContent = whenText(s);
+    const start = new Date(res.start), end = new Date(start.getTime() + res.minutes * 60000);
+    const title = "Plan Your 2027 Live with Coach Dee";
+    const details = `Join on Zoom: ${res.zoom}\nBring your wheel scores and your questions.`;
+    if (res.zoom) $("zoom").href = res.zoom; else $("zoom").hidden = true;
+    $("gcal").href = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${stamp(start)}/${stamp(end)}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(res.zoom)}`;
+    const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Organised Brilliance//EN","BEGIN:VEVENT",
+      `UID:${picked}-${Date.now()}@brilliance.oladoyintaiwo.com`,`DTSTAMP:${stamp(new Date())}`,`DTSTART:${stamp(start)}`,`DTEND:${stamp(end)}`,
+      `SUMMARY:${title}`,`DESCRIPTION:${details.replace(/\n/g, "\\n")}`,`LOCATION:${res.zoom}`,"END:VEVENT","END:VCALENDAR"].join("\r\n");
+    $("ics").href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch { $("err").textContent = "Something went wrong. Please check your connection and try again."; }
+  finally { $("confirm").textContent = "Confirm my seat"; update(); }
+};
+load();
+</script>
+</body>
+</html>
