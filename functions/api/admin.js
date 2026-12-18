@@ -5,6 +5,11 @@ export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   if (!env.ADMIN_KEY || url.searchParams.get("k") !== env.ADMIN_KEY) return json({ error: "Not allowed." }, 403);
   if (!env.DB) return json({ error: "Booking isn't set up yet." }, 503);
+  if (url.searchParams.get("type") === "claims") {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS claims (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL, order_no TEXT NOT NULL UNIQUE, format TEXT, created_at TEXT NOT NULL)").run();
+    const { results } = await env.DB.prepare("SELECT name, email, order_no, format, created_at FROM claims ORDER BY created_at").all();
+    return json({ claims: results });
+  }
   await ensureTable(env.DB);
   const { results } = await env.DB.prepare(
     "SELECT session, name, email, tz, created_at FROM bookings ORDER BY session, created_at"
